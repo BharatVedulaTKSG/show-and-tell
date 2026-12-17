@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 02 prism spill: first-order spectral fan below the lower-right arc, plus a fainter, wider second order (grating signature). Blended plus-lighter. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="order1-1" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.20" stop-color="#FF2D55" stop-opacity="1.00"/><stop offset="0.62" stop-color="#FF2D55" stop-opacity="0.35"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order1-2" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/><stop offset="0.20" stop-color="#FF7A1A" stop-opacity="1.00"/><stop offset="0.62" stop-color="#FF7A1A" stop-opacity="0.35"/><stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order1-3" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#FFD60A" stop-opacity="0"/><stop offset="0.20" stop-color="#FFD60A" stop-opacity="1.00"/><stop offset="0.62" stop-color="#FFD60A" stop-opacity="0.35"/><stop offset="1" stop-color="#FFD60A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order1-4" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#34E07A" stop-opacity="0"/><stop offset="0.20" stop-color="#34E07A" stop-opacity="1.00"/><stop offset="0.62" stop-color="#34E07A" stop-opacity="0.35"/><stop offset="1" stop-color="#34E07A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order1-5" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.20" stop-color="#2EC5FF" stop-opacity="1.00"/><stop offset="0.62" stop-color="#2EC5FF" stop-opacity="0.35"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order1-6" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#4B5BFF" stop-opacity="0"/><stop offset="0.20" stop-color="#4B5BFF" stop-opacity="1.00"/><stop offset="0.62" stop-color="#4B5BFF" stop-opacity="0.35"/><stop offset="1" stop-color="#4B5BFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order1-7" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="883" y2="825"><stop offset="0" stop-color="#A34BFF" stop-opacity="0"/><stop offset="0.20" stop-color="#A34BFF" stop-opacity="1.00"/><stop offset="0.62" stop-color="#A34BFF" stop-opacity="0.35"/><stop offset="1" stop-color="#A34BFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-1" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.30" stop-color="#FF2D55" stop-opacity="0.36"/><stop offset="0.62" stop-color="#FF2D55" stop-opacity="0.13"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-2" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#FF7A1A" stop-opacity="0"/><stop offset="0.30" stop-color="#FF7A1A" stop-opacity="0.36"/><stop offset="0.62" stop-color="#FF7A1A" stop-opacity="0.13"/><stop offset="1" stop-color="#FF7A1A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-3" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#FFD60A" stop-opacity="0"/><stop offset="0.30" stop-color="#FFD60A" stop-opacity="0.36"/><stop offset="0.62" stop-color="#FFD60A" stop-opacity="0.13"/><stop offset="1" stop-color="#FFD60A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-4" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#34E07A" stop-opacity="0"/><stop offset="0.30" stop-color="#34E07A" stop-opacity="0.36"/><stop offset="0.62" stop-color="#34E07A" stop-opacity="0.13"/><stop offset="1" stop-color="#34E07A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-5" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.30" stop-color="#2EC5FF" stop-opacity="0.36"/><stop offset="0.62" stop-color="#2EC5FF" stop-opacity="0.13"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-6" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#4B5BFF" stop-opacity="0"/><stop offset="0.30" stop-color="#4B5BFF" stop-opacity="0.36"/><stop offset="0.62" stop-color="#4B5BFF" stop-opacity="0.13"/><stop offset="1" stop-color="#4B5BFF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="order2-7" gradientUnits="userSpaceOnUse" x1="776" y1="667" x2="819" y2="888"><stop offset="0" stop-color="#A34BFF" stop-opacity="0"/><stop offset="0.30" stop-color="#A34BFF" stop-opacity="0.36"/><stop offset="0.62" stop-color="#A34BFF" stop-opacity="0.13"/><stop offset="1" stop-color="#A34BFF" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g id="first-order" opacity="0.9">
+    <path d="M777 667.9 L918.2 795.1 L909 804.6 Z" fill="url(#order1-1)"/>
+    <path d="M777 667.9 L909 804.6 L899.1 813.5 Z" fill="url(#order1-2)"/>
+    <path d="M777 667.9 L899.1 813.5 L888.7 821.6 Z" fill="url(#order1-3)"/>
+    <path d="M777 667.9 L888.7 821.6 L877.7 829 Z" fill="url(#order1-4)"/>
+    <path d="M777 667.9 L877.7 829 L866.2 835.7 Z" fill="url(#order1-5)"/>
+    <path d="M777 667.9 L866.2 835.7 L854.3 841.5 Z" fill="url(#order1-6)"/>
+    <path d="M777 667.9 L854.3 841.5 L842 846.5 Z" fill="url(#order1-7)"/>
+  </g>
+  <g id="second-order" opacity="0.9">
+    <path d="M777 667.9 L903.1 854.2 L880.9 867.5 Z" fill="url(#order2-1)"/>
+    <path d="M777 667.9 L880.9 867.5 L857.2 878.1 Z" fill="url(#order2-2)"/>
+    <path d="M777 667.9 L857.2 878.1 L832.6 885.9 Z" fill="url(#order2-3)"/>
+    <path d="M777 667.9 L832.6 885.9 L807.1 890.9 Z" fill="url(#order2-4)"/>
+    <path d="M777 667.9 L807.1 890.9 L781.3 892.9 Z" fill="url(#order2-5)"/>
+    <path d="M777 667.9 L781.3 892.9 L755.4 891.9 Z" fill="url(#order2-6)"/>
+    <path d="M777 667.9 L755.4 891.9 L729.8 887.9 Z" fill="url(#order2-7)"/>
+  </g>
+</svg>

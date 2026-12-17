@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 04 waveform fringes: lateral chromatic aberration on the frosted bars (red left, cyan right). Blended plus-lighter. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="red-1" gradientUnits="userSpaceOnUse" x1="0" y1="446" x2="0" y2="561"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.5" stop-color="#FF2D55" stop-opacity="1"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cyan-1" gradientUnits="userSpaceOnUse" x1="0" y1="446" x2="0" y2="561"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#2EC5FF" stop-opacity="1"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="red-2" gradientUnits="userSpaceOnUse" x1="0" y1="398" x2="0" y2="609"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.5" stop-color="#FF2D55" stop-opacity="1"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cyan-2" gradientUnits="userSpaceOnUse" x1="0" y1="398" x2="0" y2="609"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#2EC5FF" stop-opacity="1"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="red-3" gradientUnits="userSpaceOnUse" x1="0" y1="344" x2="0" y2="664"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.5" stop-color="#FF2D55" stop-opacity="1"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cyan-3" gradientUnits="userSpaceOnUse" x1="0" y1="344" x2="0" y2="664"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#2EC5FF" stop-opacity="1"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="red-4" gradientUnits="userSpaceOnUse" x1="0" y1="411" x2="0" y2="596"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.5" stop-color="#FF2D55" stop-opacity="1"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cyan-4" gradientUnits="userSpaceOnUse" x1="0" y1="411" x2="0" y2="596"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#2EC5FF" stop-opacity="1"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="red-5" gradientUnits="userSpaceOnUse" x1="0" y1="372" x2="0" y2="635"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.5" stop-color="#FF2D55" stop-opacity="1"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cyan-5" gradientUnits="userSpaceOnUse" x1="0" y1="372" x2="0" y2="635"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#2EC5FF" stop-opacity="1"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+    <linearGradient id="red-6" gradientUnits="userSpaceOnUse" x1="0" y1="436" x2="0" y2="571"><stop offset="0" stop-color="#FF2D55" stop-opacity="0"/><stop offset="0.5" stop-color="#FF2D55" stop-opacity="1"/><stop offset="1" stop-color="#FF2D55" stop-opacity="0"/></linearGradient>
+    <linearGradient id="cyan-6" gradientUnits="userSpaceOnUse" x1="0" y1="436" x2="0" y2="571"><stop offset="0" stop-color="#2EC5FF" stop-opacity="0"/><stop offset="0.5" stop-color="#2EC5FF" stop-opacity="1"/><stop offset="1" stop-color="#2EC5FF" stop-opacity="0"/></linearGradient>
+  </defs>
+  <g id="bar-fringes">
+    <rect x="299" y="450.4" width="7" height="107.2" rx="3.5" fill="url(#red-1)"/>
+    <rect x="348" y="450.4" width="7" height="107.2" rx="3.5" fill="url(#cyan-1)"/>
+    <rect x="373" y="402.4" width="7" height="203.2" rx="3.5" fill="url(#red-2)"/>
+    <rect x="422" y="402.4" width="7" height="203.2" rx="3.5" fill="url(#cyan-2)"/>
+    <rect x="447" y="348" width="7" height="312" rx="3.5" fill="url(#red-3)"/>
+    <rect x="496" y="348" width="7" height="312" rx="3.5" fill="url(#cyan-3)"/>
+    <rect x="521" y="415.2" width="7" height="177.6" rx="3.5" fill="url(#red-4)"/>
+    <rect x="570" y="415.2" width="7" height="177.6" rx="3.5" fill="url(#cyan-4)"/>
+    <rect x="595" y="376.8" width="7" height="254.4" rx="3.5" fill="url(#red-5)"/>
+    <rect x="644" y="376.8" width="7" height="254.4" rx="3.5" fill="url(#cyan-5)"/>
+    <rect x="669" y="440.8" width="7" height="126.4" rx="3.5" fill="url(#red-6)"/>
+    <rect x="718" y="440.8" width="7" height="126.4" rx="3.5" fill="url(#cyan-6)"/>
+  </g>
+</svg>

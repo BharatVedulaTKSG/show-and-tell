@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleName</key>
+	<string>Show &amp; Tell</string>
+	<key>CFBundleDisplayName</key>
+	<string>Show &amp; Tell</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.showandtell.app</string>
+	<key>CFBundleExecutable</key>
+	<string>ShowAndTell</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.1.0</string>
+	<key>CFBundleVersion</key>
+	<string>1</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSSupportsAutomaticTermination</key>
+	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Show &amp; Tell listens while you hold ⌃⌥ or run a session, and transcribes what you say on this Mac with Parakeet. Audio never leaves your Mac.</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Includes code from OpenMausBot (Apache 2.0).</string>
+</dict>
+</plist>
