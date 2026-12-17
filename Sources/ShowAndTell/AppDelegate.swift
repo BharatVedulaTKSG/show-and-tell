@@ -33,6 +33,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         installMainMenu()
+        if let out = ProcessInfo.processInfo.environment["SHOW_AND_TELL_SHOWCASE"], !out.isEmpty {
+            NSApp.setActivationPolicy(.regular)
+            Showcase.run(to: URL(fileURLWithPath: out))
+            return
+        }
         try? SessionStore.makeDirectory(SessionStore.appSupport)
 
         claude = ClaudeController(viewModel: viewModel)

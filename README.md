@@ -16,6 +16,27 @@
 
 ---
 
+## Screenshots
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/review-dark.png">
+  <img src="docs/screenshots/review-light.png" width="620" alt="The review panel: the moment's screenshot with the trail, what you said, and what Claude should do">
+</picture>
+</p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/menu-dark.png">
+  <img src="docs/screenshots/menu-light.png" width="330" alt="The menu bar panel">
+</picture>
+&nbsp;&nbsp;
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/settings-dark.png">
+  <img src="docs/screenshots/settings-light.png" width="450" alt="Settings: pointer trail colour and thickness">
+</picture>
+</p>
+
 ## Why
 
 Describing UI in words is slow and lossy ("the second button in the header… no, the other one"). Show & Tell lets you
