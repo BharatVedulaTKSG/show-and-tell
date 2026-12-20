@@ -4,6 +4,7 @@ import ApplicationServices
 import CoreGraphics
 import PointerCore
 import QuartzCore
+import ShowTellCore
 
 /// What is under the pointer, asked of Accessibility off the main thread.
 final class HitTester: @unchecked Sendable {
@@ -21,14 +22,15 @@ final class HitTester: @unchecked Sendable {
     }
 
     /// One ask now; `done` is called on the main thread.
-    func resolve(_ point: CGPoint, done: @escaping @Sendable (PointTarget?) -> Void) {
+    func resolve(_ point: CGPoint, done: @escaping @Sendable (PointTarget?, SourceClues?) -> Void) {
         queue.async { [self] in
-            let found = target(at: point)
-            DispatchQueue.main.async { done(found) }
+            var clues: SourceClues?
+            let found = target(at: point, clues: &clues)
+            DispatchQueue.main.async { done(found, clues) }
         }
     }
 
-    private func target(at point: CGPoint) -> PointTarget? {
+    private func target(at point: CGPoint, clues: inout SourceClues?) -> PointTarget? {
         let window = topWindow(at: point)
         if let owner = window?.pid, skipped.contains(owner) { return nil }
         let display = Screens.display(containing: point)
@@ -43,6 +45,8 @@ final class HitTester: @unchecked Sendable {
         let windowFrame = windowElement.flatMap(frame(of:))
         let windowTitle = windowElement.flatMap { text(kAXTitleAttribute, of: $0) } ?? window?.title
         let role = text(kAXRoleAttribute, of: element)
+        // Kept even when the element itself is too vague to describe: the page URL and DOM clues still find the code.
+        clues = sourceClues(for: element, window: windowElement, pid: pid)
         guard var rect = frame(of: element), !PointGeometry.isGeneric(role: role, rect: rect, window: windowFrame) else {
             return soft(point, display: display, pid: pid, windowTitle: windowTitle)
         }
@@ -60,6 +64,32 @@ final class HitTester: @unchecked Sendable {
             rect: rect
         )
         return PointTarget(app: app(pid), element: described, windowTitle: windowTitle, rect: rect, source: .accessibility)
+    }
+
+    /// Page URL, DOM id/classes and accessibility identifier on the element or its nearest ancestors, and the window's
+    /// open document. Nothing typed is read.
+    private func sourceClues(for element: AXUIElement, window: AXUIElement?, pid: pid_t) -> SourceClues {
+        var clues = SourceClues(pid: pid)
+        clues.documentPath = window.flatMap { text(kAXDocumentAttribute, of: $0) }
+        var current: AXUIElement? = element
+        for depth in 0..<40 {
+            guard let node = current else { break }
+            if depth < 6 {
+                if clues.axIdentifier == nil, let id = text("AXIdentifier", of: node), !id.hasPrefix("_NS:") { clues.axIdentifier = id }
+                if clues.domId == nil { clues.domId = text("AXDOMIdentifier", of: node) }
+                if clues.domClasses == nil, let list = attribute("AXDOMClassList", of: node) as? [String], !list.isEmpty {
+                    clues.domClasses = Array(list.prefix(12))
+                }
+            }
+            if text(kAXRoleAttribute, of: node) == "AXWebArea" {
+                if let url = attribute(kAXURLAttribute, of: node) {
+                    clues.pageURL = (url as? URL)?.absoluteString ?? (url as? String)
+                }
+                break
+            }
+            current = attribute(kAXParentAttribute, of: node).flatMap(asElement)
+        }
+        return clues
     }
 
     private func soft(_ point: CGPoint, display: CGRect, pid: pid_t?, windowTitle: String?) -> PointTarget {

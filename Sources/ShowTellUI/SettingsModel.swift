@@ -132,6 +132,8 @@ public final class SettingsModel: ObservableObject {
     @Published public var loginItem: LoginItemState = .off
     @Published public var showRecordingPill: Bool = true
     @Published public var playSounds: Bool = true
+    /// Claude › send a quick shot as soon as it's captured, with what was said as the ask.
+    @Published public var sendQuickShotsRightAway: Bool = false
     @Published public var menuBarIconStyle: MenuBarIconStyle = .animated
     /// The pointer trail's width and colours (General › Pointer trail).
     @Published public var trailAppearance: TrailAppearance = .default

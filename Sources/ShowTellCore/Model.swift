@@ -95,12 +95,16 @@ public struct Moment: Codable, Equatable, Identifiable, Sendable {
     public var screenshot: String?
     /// A note the person typed for this moment in the review panel.
     public var note: String
+    /// Page URL, DOM id/classes, accessibility identifier, open document: what finds the project and the code.
+    public var clues: SourceClues?
+    /// Where in the project this probably lives (`SourceLocator`), best first.
+    public var sources: [SourceMatch]?
     public init(id: Int, start: Double, end: Double, kind: MomentKind, point: STPoint, path: [STPathPoint] = [], area: STRect? = nil,
                 display: STRect, app: STApp? = nil, windowTitle: String? = nil, element: STElement? = nil, startElement: STElement? = nil,
-                screenshot: String? = nil, note: String = "") {
+                screenshot: String? = nil, note: String = "", clues: SourceClues? = nil, sources: [SourceMatch]? = nil) {
         self.id = id; self.start = start; self.end = end; self.kind = kind; self.point = point; self.path = path; self.area = area
         self.display = display; self.app = app; self.windowTitle = windowTitle; self.element = element; self.startElement = startElement
-        self.screenshot = screenshot; self.note = note
+        self.screenshot = screenshot; self.note = note; self.clues = clues; self.sources = sources
     }
 }
 
@@ -171,6 +175,8 @@ public struct Session: Codable, Equatable, Identifiable, Sendable {
     public var claudeSessionId: String?
     /// The project folder `claude -p` ran in.
     public var projectPath: String?
+    /// The project the pointed-at things belong to, found by `ProjectDetector` (nil when it couldn't tell).
+    public var detectedProject: String?
     public init(id: String, kind: SessionKind, startedAt: Date, duration: Double? = nil, moments: [Moment] = [], phrases: [Phrase] = [],
                 video: VideoInfo? = nil, frames: [Frame] = [], ask: String = "", claudeSessionId: String? = nil, projectPath: String? = nil) {
         version = Self.formatVersion

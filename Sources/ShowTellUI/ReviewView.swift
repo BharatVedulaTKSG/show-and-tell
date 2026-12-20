@@ -320,6 +320,7 @@ private struct ReviewHeader: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
+            discardButton
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.title2.weight(.semibold))
@@ -396,6 +397,22 @@ private struct ReviewHeader: View {
         return nil
     }
 
+    /// Throws the session away (after a confirm), right in the header rather than behind ⋯.
+    private var discardButton: some View {
+        Button { confirmDiscard = true } label: {
+            Image(systemName: "trash")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.red)
+                .frame(width: 30, height: 30)
+                .reviewGlass(interactive: true, in: .circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(viewModel.isRunning)
+        .opacity(viewModel.isRunning ? 0.4 : 1)
+        .help(viewModel.isRunning ? "Stop Claude to discard" : "Discard this \(session.kind == .session ? "session" : "quick shot")")
+        .accessibilityLabel("Discard")
+    }
+
     private var moreMenu: some View {
         ReviewMenu {
             Button("Show in Finder", systemImage: "folder") { viewModel.openSessionFolder() }
@@ -410,9 +427,25 @@ private struct ReviewHeader: View {
                 .disabled(viewModel.sessionFolder == nil)
             Button("Copy Folder Path", systemImage: "link") { viewModel.copyFolderPath() }
                 .disabled(viewModel.sessionFolder == nil)
-            Divider()
-            Button("Discard…", systemImage: "trash", role: .destructive) { confirmDiscard = true }
-                .disabled(viewModel.isRunning)
+            Menu("Send to Open Session", systemImage: "arrow.turn.down.right") {
+                let open = viewModel.listOpenSessions()
+                if open.isEmpty { Text("No Claude Code sessions are open") }
+                ForEach(open) { choice in
+                    Button {
+                        deletions.commit(to: viewModel)
+                        viewModel.sendToOpenSession(choice.id)
+                    } label: {
+                        Text(choice.title)
+                        Text(choice.direct ? "\(choice.detail) · sends directly" : "\(choice.detail) · copies to paste")
+                    }
+                }
+            }
+            .disabled(viewModel.sessionFolder == nil)
+            Button("Export Bug Report", systemImage: "ladybug") {
+                deletions.commit(to: viewModel)
+                viewModel.exportBugReport()
+            }
+            .disabled(viewModel.sessionFolder == nil)
         } label: {
             Image(systemName: "ellipsis")
                 .font(.system(size: 14, weight: .semibold))

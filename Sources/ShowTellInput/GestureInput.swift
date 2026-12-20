@@ -73,6 +73,7 @@ public final class GestureInput {
     private var holdStartHost: Double = 0
     /// Where the hold began, asked of Accessibility once in the background while the hold goes on.
     private var startTarget: PointTarget?
+    private var startClues: SourceClues?
     private var startPoint: CGPoint?
     /// The crosshair showing: where its box began once the button went down, the display it is kept on, and when the
     /// area keys went down.
@@ -91,6 +92,7 @@ public final class GestureInput {
         var display: CGRect
         /// What was found where a trail began, when it began far enough away to matter.
         var begin: PointTarget?
+        var beginClues: SourceClues? = nil
     }
 
     public init() {}
@@ -199,10 +201,11 @@ public final class GestureInput {
                 lastMove = point
                 startPoint = point
                 startTarget = nil
-                hits.resolve(point) { [weak self] found in
+                hits.resolve(point) { [weak self] found, clues in
                     MainActor.assumeIsolated {
                         guard let self, self.holding, self.startPoint == point else { return }
                         self.startTarget = found
+                        self.startClues = clues
                     }
                 }
                 overlay?.draw(pointer: point, trail: [])
@@ -306,7 +309,8 @@ public final class GestureInput {
             hypot($0.point.x - point.x, $0.point.y - point.y) > TrailRecorder.threshold ? startTarget : nil
         }
         deliver(PendingCapture(kind: path.isEmpty ? .spot : .trail, startHost: holdStartHost, endHost: endHost, point: point, path: path,
-                               area: nil, display: Screens.display(containing: point), begin: begin))
+                               area: nil, display: Screens.display(containing: point), begin: begin,
+                               beginClues: startClues))
     }
 
     /// What is under the end point is asked of Accessibility; the capture goes out when it answers or after
@@ -315,15 +319,15 @@ public final class GestureInput {
         captureSerial += 1
         let id = captureSerial
         pending[id] = capture
-        hits.resolve(capture.point) { [weak self] found in
-            MainActor.assumeIsolated { self?.finish(id, end: found) }
+        hits.resolve(capture.point) { [weak self] found, clues in
+            MainActor.assumeIsolated { self?.finish(id, end: found, clues: clues) }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.releaseDeadline) { [weak self] in
-            MainActor.assumeIsolated { self?.finish(id, end: nil) }
+            MainActor.assumeIsolated { self?.finish(id, end: nil, clues: nil) }
         }
     }
 
-    private func finish(_ id: Int, end: PointTarget?) {
+    private func finish(_ id: Int, end: PointTarget?, clues: SourceClues?) {
         guard let capture = pending.removeValue(forKey: id) else { return }
         let begin = capture.begin
         let app = end?.app ?? begin?.app ?? Screens.app(at: capture.point, skipping: getpid())
@@ -339,7 +343,8 @@ public final class GestureInput {
             app: app.map(STApp.init),
             windowTitle: end?.windowTitle ?? begin?.windowTitle,
             element: end?.element.map(STElement.init),
-            startElement: startElement.map(STElement.init)
+            startElement: startElement.map(STElement.init),
+            clues: clues ?? capture.beginClues ?? end?.app.map { SourceClues(pid: $0.pid) }
         )))
     }
 

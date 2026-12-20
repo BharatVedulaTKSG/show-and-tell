@@ -255,6 +255,16 @@ public final class ShowTellViewModel: ObservableObject {
     public var openInClaude: () -> Void = {}
     /// Copy the session folder's path to the pasteboard (for Claude Code or Cowork). Sets `chatExportStatus`.
     public var copyFolderPath: () -> Void = {}
+    /// The Claude Code sessions open right now, for "Send to Open Session".
+    public var listOpenSessions: () -> [OpenSessionChoice] = { [] }
+    /// Hand the session under review to the open Claude Code session with this id: pushed straight in when it listens
+    /// on the show-and-tell channel, else copied for a paste. Sets `chatExportStatus`.
+    public var sendToOpenSession: (String) -> Void = { _ in }
+    /// After a reply: capture each moment's place on screen as it is now and ask Claude, as a follow-up, whether it
+    /// matches the ask.
+    public var checkResult: () -> Void = {}
+    /// Write `bug-report/` (Markdown + a GIF or still per moment), reveal it and copy the Markdown. Sets `chatExportStatus`.
+    public var exportBugReport: () -> Void = {}
     /// Start `claude auth login --claudeai` (opens Terminal).
     public var signIn: () -> Void = {}
     /// Re-check the CLI and sign-in state.
@@ -388,6 +398,12 @@ public final class ShowTellViewModel: ObservableObject {
     /// Whether Send can be pressed.
     public var canSend: Bool { sendBlocker == nil }
 
+    /// Claude answered without an error and can be asked to check its work against the screen.
+    public var canCheckResult: Bool {
+        guard session?.claudeSessionId != nil, case .finished(_, let isError, _) = run else { return false }
+        return !isError
+    }
+
     /// Whether every setup item is done.
     public var setupComplete: Bool {
         permissions.all && speechModel == .ready && isSignedIn
@@ -410,4 +426,17 @@ public final class ShowTellViewModel: ObservableObject {
 public final class MicLevel {
     public var value: Float = 0
     public init() {}
+}
+
+/// One open Claude Code session in the "Send to Open Session" menu.
+public struct OpenSessionChoice: Identifiable, Equatable, Sendable {
+    public var id: String
+    public var title: String
+    /// Its folder, abbreviated.
+    public var detail: String
+    /// Pushed straight in (it listens on the show-and-tell channel); otherwise copied for a paste.
+    public var direct: Bool
+    public init(id: String, title: String, detail: String, direct: Bool) {
+        self.id = id; self.title = title; self.detail = detail; self.direct = direct
+    }
 }

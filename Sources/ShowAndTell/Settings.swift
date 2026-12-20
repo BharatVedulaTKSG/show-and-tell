@@ -51,6 +51,11 @@ struct AppSettings: Codable, Equatable {
     /// The N of "Delete sessions older than N days".
     var cleanupDays: Int = 30
 
+    // Settings window › Claude
+    /// A quick shot with something said goes to Claude at once (what was said is the ask); the review panel opens
+    /// showing the reply.
+    var sendQuickShotsRightAway: Bool = false
+
     init() {}
 
     init(from decoder: Decoder) throws {
@@ -75,6 +80,7 @@ struct AppSettings: Codable, Equatable {
         showCursor = value(.showCursor, true)
         microphoneID = (try? c.decodeIfPresent(String.self, forKey: .microphoneID)) ?? nil
         cleanupDays = min(max(value(.cleanupDays, 30), 1), 365)
+        sendQuickShotsRightAway = value(.sendQuickShotsRightAway, false)
     }
 
     static var file: URL { SessionStore.appSupport.appendingPathComponent("settings.json") }
@@ -200,6 +206,7 @@ final class SettingsCoordinator {
         model.showCursor = s.showCursor
         model.microphoneID = s.microphoneID
         model.cleanupDays = s.cleanupDays
+        model.sendQuickShotsRightAway = s.sendQuickShotsRightAway
         model.sessionsFolder = store.root
         model.modelFolder = ParakeetModel.modelFolder
         model.mcpManualCommand = Self.manualMCPCommand()
@@ -218,6 +225,7 @@ final class SettingsCoordinator {
     private func observe() {
         bind(model.$showRecordingPill) { $0.showRecordingPill = $1 }
         bind(model.$playSounds) { $0.playSounds = $1 }
+        bind(model.$sendQuickShotsRightAway) { $0.sendQuickShotsRightAway = $1 }
         bind(model.$menuBarIconStyle) { $0.menuBarIconStyle = $1 }
         // Saved once a slider drag or colour pick settles (applied live below on every change).
         model.$trailAppearance.dropFirst().removeDuplicates()

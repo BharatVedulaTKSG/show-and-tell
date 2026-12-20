@@ -45,12 +45,15 @@ public struct GestureCapture: Sendable {
     public var element: STElement?
     /// What it found where a trail began, when that differs from `element`.
     public var startElement: STElement?
+    /// Page URL, DOM id/classes, accessibility identifier, open document, pid: to find the project and the code.
+    public var clues: SourceClues?
 
     public init(kind: MomentKind, startHost: Double, endHost: Double, point: CGPoint, path: [(point: CGPoint, host: Double)],
-                area: CGRect?, display: CGRect, app: STApp?, windowTitle: String?, element: STElement?, startElement: STElement?) {
+                area: CGRect?, display: CGRect, app: STApp?, windowTitle: String?, element: STElement?, startElement: STElement?,
+                clues: SourceClues? = nil) {
         self.kind = kind; self.startHost = startHost; self.endHost = endHost; self.point = point; self.path = path
         self.area = area; self.display = display; self.app = app; self.windowTitle = windowTitle
-        self.element = element; self.startElement = startElement
+        self.element = element; self.startElement = startElement; self.clues = clues
     }
 }
 

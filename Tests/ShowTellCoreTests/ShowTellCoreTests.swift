@@ -420,7 +420,7 @@ final class MCPServerTests: XCTestCase {
 
         response = try await call(server, #"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#)
         let tools = try XCTUnwrap((response["result"] as? [String: Any])?["tools"] as? [[String: Any]])
-        XCTAssertEqual(Set(tools.compactMap { $0["name"] as? String }), ["list_sessions", "get_session", "get_moment", "get_frame"])
+        XCTAssertEqual(Set(tools.compactMap { $0["name"] as? String }), ["list_sessions", "get_session", "get_moment", "get_frame", "capture_screen"])
         for tool in tools { XCTAssertEqual((tool["inputSchema"] as? [String: Any])?["type"] as? String, "object") }
     }
 

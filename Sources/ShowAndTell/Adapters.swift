@@ -21,7 +21,8 @@ enum ModelAdapter {
                app: capture.app,
                windowTitle: capture.windowTitle,
                element: capture.element,
-               startElement: capture.startElement)
+               startElement: capture.startElement,
+               clues: capture.clues)
     }
 
     /// A `Phrase` from what Parakeet heard.

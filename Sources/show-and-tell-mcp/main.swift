@@ -14,13 +14,33 @@ let server = MCPServer(store: store)
 log("serving \(store.root.path)")
 
 let stdout = FileHandle.standardOutput
-while let line = readLine(strippingNewline: true) {
-    guard let response = await server.handle(line: line) else { continue }
+let writeLock = NSLock()
+func send(_ line: String) {
+    writeLock.lock()
+    defer { writeLock.unlock() }
     do {
-        try stdout.write(contentsOf: Data((response + "\n").utf8))
+        try stdout.write(contentsOf: Data((line + "\n").utf8))
     } catch {
         log("stdout closed: \(error)")
         exit(0)
     }
+}
+
+// "Send to an open session": when the Claude Code session that started this server listens on the show-and-tell
+// channel, push the app's handoffs for it in as messages.
+let parent = getppid()
+if Handoff.listensForChannel(pid: parent) {
+    log("channel on for pid \(parent)")
+    Thread.detachNewThread {
+        while true {
+            for handoff in Handoff.take(forPid: parent) { send(server.channelNotification(handoff)) }
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+    }
+}
+
+while let line = readLine(strippingNewline: true) {
+    guard let response = await server.handle(line: line) else { continue }
+    send(response)
 }
 log("stdin closed, exiting")

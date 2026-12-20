@@ -521,6 +521,10 @@ private struct ClaudePane: View {
                     Text(viewModel.permissionMode.detail)
                         .morphingContent(key: viewModel.permissionMode, token: .snappy)
                 }
+                Toggle(isOn: $settings.sendQuickShotsRightAway) {
+                    Text("Send quick shots right away")
+                    Text("Let go of ⌃⌥ and what you said goes straight to Claude, in the project you pointed at. Silent quick shots still open for typing.")
+                }
             }
 
             Section {

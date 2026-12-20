@@ -34,8 +34,16 @@ public enum PromptBuilder {
         out.append(dataNote + "\n\n" + coordinateNote)
         out.append(contentsOf: body(session: session, folder: folder, forClaude: true))
         if let video = videoSection(session: session, folder: folder) { out.append(video) }
+        out.append(checkSection)
         return out.joined(separator: "\n\n") + "\n"
     }
+
+    static let checkSection = """
+        ## Check your work
+        When the app on my screen shows code changes (hot reload, or after you rebuild and relaunch it), call the \
+        show-and-tell MCP tool `capture_screen` with a moment's element or area rect to see that place now, and compare \
+        it with the moment's screenshot before you say it's done.
+        """
 
     /// A human-readable (and MCP) version: a header with the session's facts, the ask, every moment and narration,
     /// and the video, with absolute image paths.
@@ -48,6 +56,7 @@ public enum PromptBuilder {
         if let duration = session.duration { facts.append("- Length: \(time(duration))") }
         facts.append("- Moments: \(session.moments.count) · Phrases heard: \(session.phrases.count)")
         if let project = session.projectPath { facts.append("- Project folder: \(project)") }
+        if let detected = session.detectedProject, detected != session.projectPath { facts.append("- Project it points at: \(detected)") }
         if let claude = session.claudeSessionId { facts.append("- Sent to Claude Code, session \(claude)") }
         facts.append("- Folder: \(folder.path)")
         out.append(facts.joined(separator: "\n"))
@@ -112,6 +121,22 @@ public enum PromptBuilder {
         }
         if let startElement = moment.startElement, startElement != moment.element {
             lines.append("- Where the trail began: " + describe(startElement))
+        }
+        if let clues = moment.clues {
+            if let page = clues.pageURL { lines.append("- Page: \(quote(page))") }
+            var ids: [String] = []
+            if let id = clues.axIdentifier { ids.append("accessibility identifier \(quote(id))") }
+            if let id = clues.domId { ids.append("DOM id \(quote(id))") }
+            if let classes = clues.domClasses, !classes.isEmpty { ids.append("classes \(quote(classes.joined(separator: " ")))") }
+            if !ids.isEmpty { lines.append("- Identifiers: " + ids.joined(separator: ", ")) }
+            if let doc = clues.documentPath { lines.append("- File open in that window: \(quote(doc))") }
+        }
+        if let sources = moment.sources, !sources.isEmpty {
+            lines.append("- Likely source (found by searching the project for the label, identifiers and route; confirm before editing):")
+            for match in sources {
+                let code = match.text.isEmpty ? "" : " — \(quote(match.text, limit: 120))"
+                lines.append("  - \(match.file):\(match.line) (\(match.reasons.joined(separator: ", ")))\(code)")
+            }
         }
 
         lines.append("- Gesture: " + describeGesture(moment))

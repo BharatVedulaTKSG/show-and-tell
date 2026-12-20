@@ -45,6 +45,11 @@ struct ReviewComposer: View {
                         .help("Opens claude --resume in Terminal")
                         .transition(Motion.contentSwap(reduceMotion: reduceMotion))
                 }
+                if mode == .followUp, viewModel.canCheckResult {
+                    ChipButton(symbol: "eye", title: "Check Result") { viewModel.checkResult() }
+                        .help("Look at each place on screen now and ask Claude whether it matches what you asked")
+                        .transition(Motion.contentSwap(reduceMotion: reduceMotion))
+                }
                 if mode == .followUp, viewModel.canRetry {
                     ChipButton(symbol: "arrow.clockwise", title: "Retry") { send() }
                         .disabled(!viewModel.canSend)

@@ -267,9 +267,16 @@ final class SessionController {
                 s = split
                 s.phrases = Aligner.assign(phrases: s.phrases, moments: s.moments)
             }
+            await self.locateSources(sessionId: id)
             // Started something else meanwhile (a session or another hold): the quick shot stays on disk.
             guard case .idle = self.activity else { self.refreshRecents(); return }
             self.openReview(id: id)
+            // "Send quick shots right away": what was said is the ask.
+            if SettingsStore.shared.value.sendQuickShotsRightAway, let s = self.viewModel.session, s.id == id,
+               s.ask.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+               s.phrases.contains(where: { !$0.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
+                self.send(spokenOnly: true)
+            }
         }
     }
 
@@ -462,6 +469,7 @@ final class SessionController {
         if session.video != nil {
             await FrameExtractor.extractMomentFrames(session: &session, folder: recording.folder)
         }
+        session = await Self.located(session)
         // Phrases may have arrived while frames were extracted: keep them.
         if let latest = currentCopy(of: id) {
             session.phrases = Aligner.assign(phrases: latest.phrases, moments: session.moments)
@@ -587,6 +595,10 @@ final class SessionController {
         flushSave()
         guard let session = currentCopy(of: id) else { return }
         viewModel.run = claude.runState(for: id)
+        // Claude works in the project this session points at (or already ran in); the chip shows it and can change it.
+        if !claude.isRunning, let path = session.projectPath ?? session.detectedProject ?? SettingsStore.shared.value.projectPath {
+            viewModel.projectFolder = URL(fileURLWithPath: path, isDirectory: true)
+        }
         viewModel.session = session
         viewModel.sessionFolder = store.folder(for: id)
         if viewModel.mode != .sending { viewModel.mode = .reviewing }
@@ -645,6 +657,14 @@ final class SessionController {
             guard let folder = vm.sessionFolder else { return }
             vm.chatExportStatus = ClaudeChatExport.copyFolderPath(folder)
         }
+        vm.listOpenSessions = {
+            OpenClaudeSession.list().map {
+                OpenSessionChoice(id: $0.sessionId, title: $0.title, detail: ($0.cwd as NSString).abbreviatingWithTildeInPath, direct: $0.listens)
+            }
+        }
+        vm.sendToOpenSession = { [weak self] id in self?.sendToOpenSession(id) }
+        vm.checkResult = { [weak self] in self?.checkResult() }
+        vm.exportBugReport = { [weak self] in self?.exportBugReport() }
         vm.reviewClosed = { [weak self] in
             guard let self else { return }
             self.flushSave()
@@ -694,12 +714,13 @@ final class SessionController {
     /// Called by the app once a project folder is known.
     var chooseProject: (@escaping @MainActor (URL?) -> Void) -> Void = { $0(nil) }
 
-    private func send() {
+    /// `spokenOnly`: send with no typed ask; what was said while pointing is the request.
+    private func send(spokenOnly: Bool = false) {
         guard let session = viewModel.session, !claude.isRunning else { return }
         lastSentSessionId = session.id
-        guard !session.ask.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        guard spokenOnly || !session.ask.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         guard let project = viewModel.projectFolder else {
-            chooseProject { [weak self] url in if url != nil { self?.send() } }
+            chooseProject { [weak self] url in if url != nil { self?.send(spokenOnly: spokenOnly) } }
             return
         }
         flushSave()
@@ -718,6 +739,132 @@ final class SessionController {
         lastSentSessionId = session.id
         viewModel.mode = .sending
         claude.followUp(trimmed, session: session, folder: store.folder(for: session.id), project: project)
+    }
+
+    // MARK: - Source, handoff, checking, bug report
+
+    /// Finds the project behind the session's moments and where each moment probably lives in it, and saves both.
+    private func locateSources(sessionId id: String) async {
+        guard let session = currentCopy(of: id) else { return }
+        let located = await Self.located(session)
+        mutate(sessionId: id) { s in
+            s.detectedProject = located.detectedProject
+            for i in s.moments.indices {
+                if let m = located.moments.first(where: { $0.id == s.moments[i].id }) { s.moments[i].sources = m.sources }
+            }
+        }
+    }
+
+    /// `ProjectDetector` then `SourceLocator`, off the main thread (they run lsof and git grep).
+    nonisolated private static func located(_ session: Session) async -> Session {
+        await Task.detached(priority: .userInitiated) {
+            var s = session
+            // Browsers that hide their pages from Accessibility (Dia) still say which page through AppleScript.
+            for i in s.moments.indices where s.moments[i].clues?.pageURL == nil {
+                guard let url = BrowserTab.url(bundleId: s.moments[i].app?.bundleId, windowTitle: s.moments[i].windowTitle) else { continue }
+                var clues = s.moments[i].clues ?? SourceClues()
+                clues.pageURL = url
+                s.moments[i].clues = clues
+            }
+            let project = s.detectedProject.map { URL(fileURLWithPath: $0, isDirectory: true) }
+                ?? s.moments.lazy.compactMap { ProjectDetector.detect($0.clues) }.first
+            guard let project else { return s }
+            s.detectedProject = project.path
+            for i in s.moments.indices { s.moments[i].sources = SourceLocator.locate(s.moments[i], in: project) }
+            return s
+        }.value
+    }
+
+    /// Pushes the session into an open Claude Code session when it listens on the show-and-tell channel; otherwise
+    /// (or if nothing took it within 3 s) copies the prompt to paste there.
+    private func sendToOpenSession(_ claudeId: String) {
+        flushSave()
+        guard let session = viewModel.session, let folder = viewModel.sessionFolder else { return }
+        guard let target = OpenClaudeSession.list().first(where: { $0.sessionId == claudeId }) else {
+            viewModel.chatExportStatus = "That Claude session has closed"
+            return
+        }
+        let prompt = PromptBuilder.claudePrompt(session: session, folder: folder)
+        guard target.listens, let file = try? Handoff.post(Handoff(targetPid: target.pid, sessionId: session.id, prompt: prompt)) else {
+            copyForPaste(prompt, to: target)
+            return
+        }
+        viewModel.chatExportStatus = "Sending to “\(target.title)”…"
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            if FileManager.default.fileExists(atPath: file.path) {
+                try? FileManager.default.removeItem(at: file)
+                self.copyForPaste(prompt, to: target)
+            } else {
+                self.viewModel.chatExportStatus = "Sent to “\(target.title)”"
+            }
+        }
+    }
+
+    private func copyForPaste(_ prompt: String, to target: OpenClaudeSession) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(prompt, forType: .string)
+        viewModel.chatExportStatus = "Copied — paste it into “\(target.title)”"
+    }
+
+    /// Screenshots each moment's place as it is now (Show & Tell's own windows left out) and asks Claude, as a
+    /// follow-up, to compare them with the before shots and the ask.
+    private func checkResult() {
+        guard let session = viewModel.session, session.claudeSessionId != nil, !claude.isRunning,
+              let folder = viewModel.sessionFolder else { return }
+        let after = folder.appendingPathComponent("after-\(Int(Date().timeIntervalSince1970))", isDirectory: true)
+        viewModel.chatExportStatus = "Looking at the screen…"
+        Task { @MainActor in
+            try? SessionStore.makeDirectory(after)
+            var lines: [String] = []
+            for moment in session.moments {
+                let probe = Moment(id: moment.id, start: 0, end: 0, kind: .area, point: moment.point,
+                                   area: Self.checkRegion(for: moment), display: moment.display)
+                guard let file = await self.screenshotter.capture(probe, into: after) else { continue }
+                let before = moment.screenshot.map { folder.appendingPathComponent($0).path } ?? "none"
+                lines.append("- Moment \(moment.id) now: \(after.appendingPathComponent(file).path) (before: \(before))")
+            }
+            guard !lines.isEmpty else { self.viewModel.chatExportStatus = "Couldn't capture the screen"; return }
+            self.viewModel.chatExportStatus = nil
+            self.followUp("""
+                I looked at the screen after your change. Open each image and compare it with the one from before and \
+                with what I asked:
+                \(lines.joined(separator: "\n"))
+
+                Does each place look the way I wanted now? If not, fix what's left. If nothing changed on screen at all, \
+                the app probably needs a reload or a rebuild: say which, or do it if you can.
+                """)
+        }
+    }
+
+    /// The place to look at again: the area dragged, else the element (or the trail's box), with room around it,
+    /// kept on its display.
+    static func checkRegion(for moment: Moment) -> STRect {
+        if let area = moment.area { return area }
+        var rect = moment.element?.rect.cgRect ?? CGRect(x: moment.point.x - 240, y: moment.point.y - 160, width: 480, height: 320)
+        if moment.path.count > 1 {
+            let xs = moment.path.map(\.x), ys = moment.path.map(\.y)
+            rect = rect.union(CGRect(x: xs.min()!, y: ys.min()!, width: xs.max()! - xs.min()!, height: ys.max()! - ys.min()!))
+        }
+        rect = rect.insetBy(dx: -32, dy: -32).intersection(moment.display.cgRect)
+        return rect.isNull || rect.isEmpty ? moment.display : STRect(rect)
+    }
+
+    private func exportBugReport() {
+        flushSave()
+        guard let session = viewModel.session, let folder = viewModel.sessionFolder else { return }
+        viewModel.chatExportStatus = "Making the bug report…"
+        Task { @MainActor in
+            do {
+                let report = try await BugReport.export(session: session, folder: folder)
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString((try? String(contentsOf: report, encoding: .utf8)) ?? "", forType: .string)
+                NSWorkspace.shared.activateFileViewerSelecting([report])
+                self.viewModel.chatExportStatus = "Bug report saved — Markdown copied"
+            } catch {
+                self.viewModel.chatExportStatus = "Couldn't make the bug report: \(error.localizedDescription)"
+            }
+        }
     }
 
     // MARK: - Persistence
