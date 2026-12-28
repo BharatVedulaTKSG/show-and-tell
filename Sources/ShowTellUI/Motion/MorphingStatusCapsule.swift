@@ -59,7 +59,7 @@ public struct MorphingStatusCapsule: View {
                     .frame(width: 20, height: 20)
                     .padding(8)
                     .motionGlass(tint: markTint, in: .circle)
-                    .glassEffectID(Piece.mark, in: glass)
+                    .compatGlassID(Piece.mark, in: glass)
 
                 if showsLabel {
                     label
@@ -68,8 +68,7 @@ public struct MorphingStatusCapsule: View {
                         .padding(.horizontal, 14)
                         .frame(height: 36)
                         .motionGlass(tint: labelTint, in: .capsule)
-                        .glassEffectID(Piece.label, in: glass)
-                        .glassEffectTransition(reduceMotion ? .materialize : .matchedGeometry)
+                        .compatGlassID(Piece.label, in: glass, materialize: reduceMotion)
                 }
 
                 if showsStop, let onStop {
@@ -81,8 +80,7 @@ public struct MorphingStatusCapsule: View {
                             .contentShape(.circle)
                     }
                     .motionGlass(tint: .red.opacity(0.85), interactive: true, in: .circle)
-                    .glassEffectID(Piece.stop, in: glass)
-                    .glassEffectTransition(reduceMotion ? .materialize : .matchedGeometry)
+                    .compatGlassID(Piece.stop, in: glass, materialize: reduceMotion)
                     .help("Stop the session (⌃⌥S)")
                     .accessibilityLabel("Stop")
                     .accessibilityHint("Ends the session and opens the review")

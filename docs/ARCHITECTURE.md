@@ -1,6 +1,6 @@
 # Show & Tell — architecture and module contracts
 
-Show & Tell is a macOS 26+ menu-bar app (LSUIElement, no Dock icon), Apple Silicon.
+Show & Tell is a macOS 15+ menu-bar app (LSUIElement, no Dock icon), Apple Silicon.
 
 - **Quick shot:** hold ⌃⌥ (Control+Option), point or circle something while talking, let go. One moment is captured
   (annotated screenshot + what Accessibility found under the pointer + what you said). The review panel opens.

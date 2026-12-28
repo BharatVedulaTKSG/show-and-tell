@@ -26,7 +26,7 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 ICON="$ROOT/Design/ShowAndTell.icon"
 if [ -d "$ICON" ]; then
     xcrun actool "$ICON" --compile "$APP/Contents/Resources" --app-icon ShowAndTell --platform macosx \
-        --minimum-deployment-target 26.0 --output-partial-info-plist "$APP/Contents/icon-partial.plist" \
+        --minimum-deployment-target 15.0 --output-partial-info-plist "$APP/Contents/icon-partial.plist" \
         --output-format human-readable-text >/dev/null
     /usr/libexec/PlistBuddy -c "Add :CFBundleIconName string ShowAndTell" "$APP/Contents/Info.plist" 2>/dev/null \
         || /usr/libexec/PlistBuddy -c "Set :CFBundleIconName ShowAndTell" "$APP/Contents/Info.plist"

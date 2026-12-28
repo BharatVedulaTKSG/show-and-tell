@@ -131,7 +131,7 @@ struct OnboardingView: View {
             Spacer(minLength: 0)
             if complete {
                 Button("Done", action: onDone)
-                    .buttonStyle(.glassProminent)
+                    .compatProminentButton()
                     .keyboardShortcut(.defaultAction)
                     .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
             }

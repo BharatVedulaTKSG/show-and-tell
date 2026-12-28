@@ -5,7 +5,7 @@ import PackageDescription
 // Claude Code (over MCP, or by running `claude -p` with your Claude sign-in).
 let package = Package(
     name: "ShowAndTell",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v15)],
     products: [
         .executable(name: "ShowAndTell", targets: ["ShowAndTell"]),
         .executable(name: "show-and-tell-mcp", targets: ["show-and-tell-mcp"]),

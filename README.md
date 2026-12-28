@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  macOS 26+ · Apple Silicon · Swift 6 · on-device speech (Parakeet v3) · no API key
+  macOS 15+ · Apple Silicon · Swift 6 · on-device speech (Parakeet v3) · no API key
 </p>
 
 ---
@@ -144,7 +144,7 @@ the motion system in [docs/MOTION.md](docs/MOTION.md).
 
 ## Install
 
-Requirements: macOS 26 or later on Apple Silicon, Xcode 26 (Swift 6.2+), and
+Requirements: macOS 15 or later on Apple Silicon, Xcode 26 (Swift 6.2+), and
 [Claude Code](https://claude.com/claude-code) signed in with your Claude account.
 
 ```sh

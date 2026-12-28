@@ -249,10 +249,11 @@ public enum Showcase {
             Path { p in
                 let steps = 90
                 for i in 0...steps {
-                    let t = Double(i) / Double(steps) * 2.15 * .pi
-                    let wobble = 1 + 0.06 * sin(t * 3)
-                    let pt = CGPoint(x: centre.x + size.width * wobble * cos(t) - 30 * Double(i) / Double(steps),
-                                     y: centre.y + size.height * wobble * sin(t))
+                    let progress = Double(i) / Double(steps)
+                    let t: Double = progress * 2.15 * .pi
+                    let wobble: Double = 1 + 0.06 * sin(t * 3)
+                    let dx: Double = wobble * cos(t), dy: Double = wobble * sin(t)
+                    let pt = CGPoint(x: centre.x + size.width * dx - 30 * progress, y: centre.y + size.height * dy)
                     i == 0 ? p.move(to: pt) : p.addLine(to: pt)
                 }
             }
