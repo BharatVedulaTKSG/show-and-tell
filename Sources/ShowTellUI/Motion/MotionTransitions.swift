@@ -206,7 +206,7 @@ extension EnvironmentValues {
     @Entry var motionSnapshotMode: Bool = false
 }
 
-/// `GlassEffectContainer`, or its content alone in snapshot mode.
+/// `GlassEffectContainer`, or its content alone in snapshot mode and on macOS 15.
 struct MotionGlassContainer<Content: View>: View {
     let spacing: CGFloat?
     @ViewBuilder let content: Content
@@ -215,8 +215,10 @@ struct MotionGlassContainer<Content: View>: View {
     var body: some View {
         if snapshot {
             content
-        } else {
+        } else if #available(macOS 26, *) {
             GlassEffectContainer(spacing: spacing) { content }
+        } else {
+            content
         }
     }
 }
@@ -245,7 +247,7 @@ private struct MotionGlassModifier<S: Shape>: ViewModifier {
                 .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
             }
         } else {
-            content.glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+            content.compatGlass(tint: tint, interactive: interactive, in: shape)
         }
     }
 }

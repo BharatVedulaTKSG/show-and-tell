@@ -232,16 +232,35 @@ struct TrailThicknessSlider: View {
     @Binding var width: Double
 
     var body: some View {
-        Slider(value: $width, in: TrailAppearance.widthRange) {
-            Text("Thickness")
-        } minimumValueLabel: {
-            Text("Thin").font(.caption).foregroundStyle(.secondary)
-        } maximumValueLabel: {
-            Text("Thick").font(.caption).foregroundStyle(.secondary)
-        } ticks: {
-            SliderTick(TrailAppearance.defaultWidth)
+        slider.accessibilityValue("\(Int(width.rounded())) points")
+    }
+
+    /// macOS 15 has no way to mark the default thickness on a continuous slider, so it goes without the tick.
+    @ViewBuilder
+    private var slider: some View {
+        if #available(macOS 26, *) {
+            Slider(value: $width, in: TrailAppearance.widthRange) {
+                Text("Thickness")
+            } minimumValueLabel: {
+                endLabel("Thin")
+            } maximumValueLabel: {
+                endLabel("Thick")
+            } ticks: {
+                SliderTick(TrailAppearance.defaultWidth)
+            }
+        } else {
+            Slider(value: $width, in: TrailAppearance.widthRange) {
+                Text("Thickness")
+            } minimumValueLabel: {
+                endLabel("Thin")
+            } maximumValueLabel: {
+                endLabel("Thick")
+            }
         }
-        .accessibilityValue("\(Int(width.rounded())) points")
+    }
+
+    private func endLabel(_ text: String) -> some View {
+        Text(text).font(.caption).foregroundStyle(.secondary)
     }
 }
 

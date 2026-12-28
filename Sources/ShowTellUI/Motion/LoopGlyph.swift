@@ -37,7 +37,8 @@ public enum LoopGlyphGeometry {
         r += 0.032 * open * sin(3 * theta + 0.7) // hand-drawn wobble
         if t < 0.12 { r -= 0.05 * open * pow(1 - t / 0.12, 2) } // pen lands a little inside
         if t > 0.78 { r += 0.11 * open * pow((t - 0.78) / 0.22, 2) } // tail swings out past the start
-        return CGPoint(x: center.x + radius.width * r * cos(theta), y: center.y + radius.height * r * sin(theta))
+        let dx: Double = r * cos(theta), dy: Double = r * sin(theta)
+        return CGPoint(x: center.x + radius.width * dx, y: center.y + radius.height * dy)
     }
 
     /// The loop as a path in `rect`, from `from` to `to` (0…1 along the stroke).

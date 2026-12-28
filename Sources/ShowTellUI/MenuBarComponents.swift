@@ -584,7 +584,7 @@ private struct MenuCardGlass: ViewModifier {
                 .shadow(color: .black.opacity(scheme == .dark ? 0.45 : 0.16), radius: 14, y: 6)
             }
         } else {
-            content.glassEffect(.regular, in: shape)
+            content.compatGlass(in: shape)
         }
     }
 }

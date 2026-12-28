@@ -244,7 +244,7 @@ private struct ReviewGlassModifier<S: Shape>: ViewModifier {
                 .shadow(color: .black.opacity(dark ? 0.35 : 0.10), radius: 10, y: 3)
             }
         } else {
-            content.glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
+            content.compatGlass(tint: tint, interactive: interactive, in: shape)
         }
     }
 }
@@ -577,7 +577,7 @@ private struct ReviewReplyScroller: View {
         }
         .scrollIndicators(.automatic)
         .scrollBounceBehavior(.basedOnSize)
-        .scrollEdgeEffectStyle(.soft, for: .vertical)
+        .compatSoftScrollEdges()
         .scrollPosition($position)
         .onScrollPhaseChange { _, phase in
             userScrolling = phase == .tracking || phase == .interacting || phase == .decelerating

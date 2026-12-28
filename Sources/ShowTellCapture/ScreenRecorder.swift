@@ -81,7 +81,7 @@ public final class ScreenRecorder: NSObject, SCStreamOutput, SCStreamDelegate, @
                       keepingWindows: [CGWindowID] = []) async throws {
         guard CGPreflightScreenCaptureAccess() else { throw ScreenRecorderError.noAccess }
         try queue.sync {
-            guard !starting, writer == nil, stream == nil else { throw ScreenRecorderError.alreadyRecording }
+            guard !starting, self.writer == nil, self.stream == nil else { throw ScreenRecorderError.alreadyRecording }
             starting = true
             cancelledWhileStarting = false
             finishing = nil
